@@ -1,0 +1,11 @@
+{
+  "enableExperimentalAgentTeams": true,
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Agent"
+    ]
+  }
+}
