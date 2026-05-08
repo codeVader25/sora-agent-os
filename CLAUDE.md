@@ -132,6 +132,51 @@ When work crosses domains:
 - If YOUR_NAME says "you're drifting" -> re-read CLAUDE.md + relevant state file
 - Agent teams give every teammate a fresh context -- use for complex parallel work
 
+## MODEL & EXECUTION ARCHITECTURE (v3.5)
+
+### Advisor Strategy (default for hard work)
+For planning, architecture, multi-step decisions, or any task with strategic impact:
+**use `/model opus-plan`** -- Opus plans, Sonnet executes. Anthropic's own benchmarks (May 2026): 11.9% cost reduction, +2.7pp on SWE-bench Multilingual vs Sonnet alone.
+
+When to use:
+- Strategic planning, agent orchestration, code review, architecture
+- Multi-step decisions across domains
+- Anything flagged as "important"
+
+When to skip:
+- Simple lookups, formatting, classification, single-file edits
+- Quick standup or routing decisions
+- Routine state file updates
+
+### Outcomes Pattern (every agent task)
+All 5 domain agents have the OUTCOMES PATTERN block. Every task accepted gets explicit success criteria BEFORE work starts. Iteration is bounded: 2 attempts per approach, 3 approaches max, then escalate via `state/shared.md`.
+
+This replaces unbounded loops with verifiable completion. No more "I tried" -- only "Done means X" with proof.
+
+### autoDream -- Nightly Consolidation (KAIROS pattern)
+Modeled after Anthropic's leaked KAIROS architecture (4-phase: orient -> gather -> consolidate -> prune). Runs unattended nightly via OS scheduler (Windows Task Scheduler / cron).
+
+- **Slash command:** `/dream` (defined in `.claude/commands/dream.md`)
+- **Cron entry:** `scripts/autodream.ps1` (Windows) or equivalent shell wrapper
+- **Installer:** `scripts/install-autodream.ps1` (Windows; one-time admin run)
+- **Output:** `logs/dream-YYYY-MM-DD.md` + tomorrow's standup at `state/morning-brief-YYYY-MM-DD.md`
+
+What it does each night:
+1. Reads last 24h of state files, decisions, signals
+2. Flags stale tracks (no updates in 7+ days)
+3. Surfaces aging commitments
+4. Drafts tomorrow's standup so morning sessions start hot
+5. Prunes resolved signals, archives old decisions
+
+This stops state files from going stale. Sora wakes up to a system that already updated itself.
+
+### Memory System (KAIROS-aligned 4-type taxonomy)
+Use Claude Code's auto-memory system. Four types (matches Anthropic's leaked internal architecture):
+- **user** -- who YOUR_NAME is, role, preferences
+- **feedback** -- corrections + validated approaches
+- **project** -- current state, deadlines, ownership
+- **reference** -- pointers to external systems
+
 ## SESSION END PROTOCOL
 1. Summarize decisions made
 2. Update relevant state files
@@ -153,7 +198,12 @@ When work crosses domains:
 | `logs/decisions.md` | Decision log (append-only, newest first) |
 | `logs/inbox.md` | Opportunity capture and scoring |
 | `.claude/agents/` | Sub-agent definitions (domain + mini-agents) |
+| `.claude/commands/dream.md` | autoDream slash command (KAIROS 4-phase consolidation) |
 | `.claude/settings.json` | Agent teams enabled, permissions |
+| `scripts/autodream.ps1` | Nightly cron entry (Windows) -- runs `claude -p "/dream"` headless |
+| `scripts/install-autodream.ps1` | One-time installer for the 3am scheduled task |
+| `logs/dream-YYYY-MM-DD.md` | Daily autoDream consolidation reports |
+| `state/morning-brief-YYYY-MM-DD.md` | Tomorrow's standup, pre-drafted by autoDream |
 
 ## RULES FOR ALL AGENTS
 1. Never start building without explicit go-ahead

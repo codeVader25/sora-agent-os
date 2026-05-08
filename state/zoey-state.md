@@ -44,4 +44,6 @@
 <!-- Key decisions about voice, frequency, approach per platform -->
 
 ## Next Session
-- [ ] First action item goes here
+- [ ] First content priority based on what's launching from Jarvis/Thor
+- [ ] Pick primary platform (X / LinkedIn / Newsletter) based on audience and goal
+- [ ] Define posting cadence and first 2-week content calendar
